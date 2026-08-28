@@ -11,7 +11,7 @@ const app = express()
 
 app.use(cors({
   origin: [
-    'https://moverstrack-frontend.onrender.com',
+    'https://moverstrack-production.up.railway.app',
   'https://fedxplan.com',
   'https://www.fedxplan.com',
   'http://localhost:5173'
