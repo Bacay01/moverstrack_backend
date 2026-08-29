@@ -32,13 +32,13 @@ router.post('/contact', async (req, res) => {
       return res.status(200).json({ message: "Message received. We'll get back to you soon." })
     }
         await transporter.sendMail({
-  from: '"moverstrack Website" <contact@fedxplan.com>',
-  to: 'contact@fedxplan.com',
+  from: '"moverstrack Website" <contact@moverstrack.com>',
+  to: 'contact@moverstrack.com',
   replyTo: email,
   subject: `New contact form message from ${name}`,
   text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\nMessage:\n${message}`,
 })
-console.log('[contact] Email sent successfully to contact@fedxplan.com')
+console.log('[contact] Email sent successfully to contact@moverstrack.com')
     res.status(200).json({ message: 'Message sent successfully.' })
   } catch (err) {
     console.error('Contact form email error:', err)
