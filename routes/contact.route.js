@@ -7,8 +7,9 @@ let transporter = null
 if (emailConfigured) {
   transporter = nodemailer.createTransport({
     host: 'smtp.privateemail.com',
-    port: 465,
-    secure: true,
+    port: 587,
+    secure: false,
+    requireTLS: true,
     auth: {
       user: process.env.PRIVATEEMAIL_USER,
       pass: process.env.PRIVATEEMAIL_PASS,
