@@ -1,24 +1,11 @@
-const nodemailer = require('nodemailer')
+const { Resend } = require('resend')
 const express = require('express')
 const router = express.Router()
 
-const emailConfigured = !!(process.env.PRIVATEEMAIL_USER && process.env.PRIVATEEMAIL_PASS)
-let transporter = null
-if (emailConfigured) {
-  transporter = nodemailer.createTransport({
-    host: 'smtp.privateemail.com',
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    auth: {
-      user: process.env.PRIVATEEMAIL_USER,
-      pass: process.env.PRIVATEEMAIL_PASS,
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000,
-  })
-} else {
+const emailConfigured = !!process.env.RESEND_API_KEY
+const resend = emailConfigured ? new Resend(process.env.RESEND_API_KEY) : null
+
+if (!emailConfigured) {
   console.warn('[contact] No email provider configured — contact form messages will be logged only, not emailed.')
 }
 
@@ -32,14 +19,14 @@ router.post('/contact', async (req, res) => {
       console.log('[contact] New message received (no email provider configured yet):', { name, email, phone, message })
       return res.status(200).json({ message: "Message received. We'll get back to you soon." })
     }
-        await transporter.sendMail({
-  from: '"moverstrack Website" <contact@moverstrack.com>',
-  to: 'contact@moverstrack.com',
-  replyTo: email,
-  subject: `New contact form message from ${name}`,
-  text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\nMessage:\n${message}`,
-})
-console.log('[contact] Email sent successfully to contact@moverstrack.com')
+    await resend.emails.send({
+      from: 'MoversTrack Website <contact@moverstrack.com>',
+      to: 'contact@moverstrack.com',
+      replyTo: email,
+      subject: `New contact form message from ${name}`,
+      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\nMessage:\n${message}`,
+    })
+    console.log('[contact] Email sent successfully to contact@moverstrack.com')
     res.status(200).json({ message: 'Message sent successfully.' })
   } catch (err) {
     console.error('Contact form email error:', err)
